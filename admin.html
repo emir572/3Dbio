@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkLite | Profilini Oluştur</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: #1e293b; padding: 2rem; border-radius: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.3); width: 100%; max-width: 400px; }
+        h1 { font-size: 1.5rem; margin-bottom: 1.5rem; text-align: center; color: #38bdf8; }
+        .group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: #94a3b8; }
+        input, textarea { width: 100%; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; }
+        button { width: 100%; padding: 0.75rem; border: none; border-radius: 0.5rem; background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 1rem; }
+        button:hover { background: #7dd3fc; }
+        #status { text-align: center; margin-top: 1rem; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Profilini Oluştur 🚀</h1>
+        <div class="group">
+            <label>Ad Soyad</label>
+            <input type="text" id="fullName" placeholder="Örn: Caner Yılmaz">
+        </div>
+        <div class="group">
+            <label>Ünvan</label>
+            <input type="text" id="title" placeholder="Örn: Frontend Developer">
+        </div>
+        <div class="group">
+            <label>Kısa Bio</label>
+            <textarea id="bio" rows="3" placeholder="Kendinden bahset..."></textarea>
+        </div>
+        <div class="group">
+            <label>GitHub Kullanıcı Adı</label>
+            <input type="text" id="github" placeholder="Sadece kullanıcı adı">
+        </div>
+        <button id="saveBtn">Buluta Kaydet ve Yayınla</button>
+        <p id="status"></p>
+    </div>
+
+    <script type="module">
+        // Firebase SDK'larını içe aktaralım
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Senin verdiğin Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyAIlETzyFxA4cz1aqVeEl11zBqCOGma4D0",
+            authDomain: "dbio-fa2d7.firebaseapp.com",
+            projectId: "dbio-fa2d7",
+            storageBucket: "dbio-fa2d7.firebasestorage.app",
+            messagingSenderId: "788661410827",
+            appId: "1:788661410827:web:d3c973728c941bcf3b7b0e"
+        };
+
+        // Firebase'i başlat
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Kaydetme butonuna basıldığında
+        document.getElementById('saveBtn').addEventListener('click', async () => {
+            const status = document.getElementById('status');
+            const btn = document.getElementById('saveBtn');
+            
+            const data = {
+                name: document.getElementById('fullName').value,
+                title: document.getElementById('title').value,
+                bio: document.getElementById('bio').value,
+                github: document.getElementById('github').value
+            };
+
+            try {
+                btn.disabled = true;
+                btn.innerText = "Kaydediliyor...";
+                
+                // Firestore'a "portfolios" koleksiyonuna "benim-profilim" ID'siyle yazıyoruz
+                await setDoc(doc(db, "portfolios", "benim-profilim"), data);
+                
+                status.style.color = "#4ade80";
+                status.innerText = "Başarıyla kaydedildi! Firebase'i kontrol et. ✅";
+            } catch (e) {
+                console.error(e);
+                status.style.color = "#f87171";
+                status.innerText = "Hata oluştu! Console'a bak.";
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Buluta Kaydet ve Yayınla";
+            }
+        });
+    </script>
+</body>
+</html>
